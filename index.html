@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islam Pilier</title>
+
+  <!--
+    ══════════════════════════════════════════════════════════════════
+    CETTE PAGE EST PLACÉE SUR TON SERVEUR À L'URL :
+    https://islampilier.com/video/[VIDEO_ID]
+
+    Elle fait 3 choses :
+    1. Si l'app est installée → l'ouvre directement (deep link)
+    2. Si Android sans app → redirige vers Play Store
+    3. Si iOS sans app → redirige vers App Store
+    ══════════════════════════════════════════════════════════════════
+    
+    REMPLACER :
+    - YOUR_PLAY_STORE_ID  → ex: com.islampilier.app
+    - YOUR_APPSTORE_ID    → ex: 1234567890
+    - islampilier://      → le scheme de ton app Flutter (AndroidManifest + Info.plist)
+  -->
+
+  <!-- Open Graph — ce que WhatsApp / Telegram montrent en aperçu -->
+  <meta property="og:site_name" content="Islam Pilier" />
+  <meta property="og:type" content="video.other" />
+  <meta property="og:title" content="Islam Pilier" />
+  <meta property="og:description" content="Regarde cette vidéo sur Islam Pilier" />
+  <meta property="og:image" content="https://islampilier.com/assets/og_cover.jpg" />
+  <meta property="og:url" content="https://islampilier.com/video/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Islam Pilier" />
+  <meta name="twitter:description" content="Regarde cette vidéo sur Islam Pilier" />
+  <meta name="twitter:image" content="https://islampilier.com/assets/og_cover.jpg" />
+
+  <!-- Apple Smart Banner (optionnel — affiche une bannière native iOS) -->
+  <!-- <meta name="apple-itunes-app" content="app-id=YOUR_APPSTORE_ID" /> -->
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #FE2C55, #25F4EE);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 32px rgba(254, 44, 85, 0.4);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.15);
+      border-top-color: #FE2C55;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s, opacity 0.15s;
+      border: none;
+      cursor: pointer;
+      margin: 6px;
+    }
+
+    .btn:active { transform: scale(0.96); opacity: 0.85; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FE2C55, #ff6b6b);
+      color: #fff;
+    }
+
+    .btn-store {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-store img {
+      height: 22px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    /* Badges stores */
+    .store-badges {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .store-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .store-badge:hover { background: rgba(255,255,255,0.14); }
+    .store-badge .icon { font-size: 22px; }
+    .store-badge .sub { font-size: 10px; color: rgba(255,255,255,0.5); display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="logo">🕌</div>
+  <h1>Islam Pilier</h1>
+  <p id="msg">Ouverture de la vidéo…</p>
+
+  <div class="spinner" id="spinner"></div>
+
+  <div class="actions" id="actions" style="display:none;">
+    <p style="margin-bottom:16px">Télécharge l'app pour regarder cette vidéo</p>
+    <div class="store-badges">
+      <a href="#" id="playstore-btn" class="store-badge">
+        <span class="icon">▶</span>
+        <span>
+          <span class="sub">Disponible sur</span>
+          Google Play
+        </span>
+      </a>
+      <a href="#" id="appstore-btn" class="store-badge">
+        <span class="icon"></span>
+        <span>
+          <span class="sub">Télécharger sur</span>
+          App Store
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <p class="status" id="status"></p>
+
+<script>
+  // ══════════════════════════════════════════
+  // CONFIGURATION — modifie ces 3 valeurs
+  // ══════════════════════════════════════════
+  const APP_SCHEME      = 'islampilier';          // deep link scheme (ex: islampilier://video/ID)
+  const PLAY_STORE_ID   = 'com.islampilier.app';  // package Android
+  const APPSTORE_ID     = '1234567890';           // ID App Store iOS
+
+  // ══════════════════════════════════════════
+  // Récupère l'ID de la vidéo depuis l'URL
+  // ex: /video/abc-123 → videoId = "abc-123"
+  // ══════════════════════════════════════════
+  const path    = window.location.pathname;
+  const videoId = path.split('/video/')[1] || '';
+
+  const playStoreUrl = `https://play.google.com/store/apps/details?id=${PLAY_STORE_ID}&referrer=video_${videoId}`;
+  const appStoreUrl  = `https://apps.apple.com/app/id${APPSTORE_ID}`;
+  const deepLink     = `${APP_SCHEME}://video/${videoId}`;
+
+  document.getElementById('playstore-btn').href = playStoreUrl;
+  document.getElementById('appstore-btn').href  = appStoreUrl;
+
+  // ══════════════════════════════════════════
+  // Détection plateforme
+  // ══════════════════════════════════════════
+  const ua      = navigator.userAgent.toLowerCase();
+  const isIOS   = /iphone|ipad|ipod/.test(ua);
+  const isAndroid = /android/.test(ua);
+
+  function showStoreButtons(msg) {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('msg').textContent       = msg;
+    document.getElementById('actions').style.display = 'flex';
+
+    // Masquer le bouton inutile selon la plateforme
+    if (isAndroid) {
+      document.getElementById('appstore-btn').style.display = 'none';
+    } else if (isIOS) {
+      document.getElementById('playstore-btn').style.display = 'none';
+    }
+  }
+
+  function tryDeepLink() {
+    if (!videoId) {
+      showStoreButtons("Lien invalide. Télécharge l'app !");
+      return;
+    }
+
+    // Tentative d'ouverture de l'app
+    const start = Date.now();
+    window.location.href = deepLink;
+
+    // Si après 2s la page est toujours visible → l'app n'est pas installée
+    setTimeout(() => {
+      const elapsed = Date.now() - start;
+      // Si le navigateur a été mis en arrière-plan (app ouverte), elapsed > 2s
+      if (elapsed < 2500) {
+        // L'app n'est pas installée
+        if (isAndroid) {
+          showStoreButtons("Installe Islam Pilier pour voir cette vidéo !");
+          // Optionnel : redirection auto vers Play Store après 1s
+          // setTimeout(() => window.location.href = playStoreUrl, 1000);
+        } else if (isIOS) {
+          showStoreButtons("Installe Islam Pilier pour voir cette vidéo !");
+        } else {
+          // Desktop — juste afficher les stores
+          showStoreButtons("Cette vidéo est disponible sur l'application Islam Pilier.");
+        }
+      }
+      // Sinon : l'app s'est ouverte, ne rien faire
+    }, 2000);
+  }
+
+  // Démarrer après 300ms (laisse le temps à la page de charger)
+  setTimeout(tryDeepLink, 300);
+</script>
+
+</body>
+</html>
